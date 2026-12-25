@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17243a"><title>StudyPilot — Adaptive study planner</title>
+    <link rel="icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <a href="./" class="brand"><img src="assets/icon-192.png" alt="" width="40" height="40"><span>StudyPilot<small>Adaptive study planner</small></span></a>
+        <nav aria-label="Workspace">
+            <button data-view="plan" class="active">Study plan</button>
+            <button data-view="subjects">Subjects & topics</button>
+            <button data-view="review">Flashcards</button>
+            <button data-view="history">Study history</button>
+            <button data-view="settings">Settings & backup</button>
+        </nav>
+        <div class="side-bottom"><button id="theme">Light mode</button><button id="install" hidden>Install app</button><small>Private · stored on this device</small></div>
+    </aside>
+    <main>
+        <header><div><h1 id="title">Your study plan</h1><p id="subtitle">Automatically prioritize upcoming exams and unfinished topics.</p></div><button id="demo">Load sample plan</button></header>
+        <div class="stats" id="stats"></div>
+        <p id="status" role="status"></p>
+        <section id="planView">
+            <div class="grid">
+                <article class="panel">
+                    <div class="heading"><h2>Upcoming sessions</h2><button id="exportPlan">Export CSV</button></div>
+                    <div class="fields"><label>Plan days<select id="horizon"><option>7</option><option selected>14</option><option>30</option><option>60</option></select></label><label>Daily minutes (preview)<input id="capacity" type="number" min="15" max="720" step="5" value="180"></label></div>
+                    <p id="forecast" class="muted"></p><div id="schedule"></div>
+                </article>
+                <div class="right">
+                    <article class="panel timer">
+                        <h2>Focus session</h2><label>Topic<select id="focusTopic"></select></label><label>Session length (minutes)<input id="timerMinutes" type="number" min="1" max="120" value="25"></label>
+                        <div id="clock">25:00</div><div class="actions"><button id="startTimer" class="primary">Start</button><button id="pauseTimer" disabled>Pause</button><button id="resetTimer">Reset</button></div>
+                        <button id="logTimer" disabled>Record completed session</button>
+                        <p class="muted">Only a completed session is recorded. Leave the tab open while focusing.</p>
+                    </article>
+                    <article class="panel"><h2>Priority topics</h2><div id="priorities"></div></article>
+                </div>
+            </div>
+        </section>
+        <section id="subjectsView" hidden>
+            <div class="grid">
+                <article class="panel">
+                    <h2>Add subject</h2>
+                    <form id="subjectForm"><label>Name<input id="subjectName" required maxlength="80" placeholder="Data structures"></label><label>Exam date<input id="examDate" required type="date"></label><label>Difficulty<select id="difficulty"><option value="1">1 — Easy</option><option value="2">2</option><option value="3" selected>3 — Moderate</option><option value="4">4</option><option value="5">5 — Difficult</option></select></label><button class="primary">Add subject</button></form>
+                    <h2 class="spaced">Add topic</h2>
+                    <form id="topicForm"><label>Subject<select id="topicSubject" required></select></label><label>Topic<input id="topicName" required maxlength="120" placeholder="Binary trees"></label><div class="fields"><label>Estimated minutes<input id="estimate" type="number" min="5" max="6000" value="60" required></label><label>Mastery (%)<input id="mastery" type="number" min="0" max="100" value="0" required></label></div><button class="primary">Add topic</button></form>
+                    <h2 class="spaced">Import syllabus</h2>
+                    <label>PDF or text file<input type="file" id="syllabus" accept=".pdf,.txt,.md"></label><label>Suggested topics (edit, one per line)<textarea id="importTopics" rows="5" placeholder="Unit 1: Introduction"></textarea></label><label>Minutes per imported topic<input id="importMinutes" min="5" max="6000" type="number" value="60"></label><button id="import" class="primary">Add to selected subject</button><p class="muted">Text-based PDFs only. Review the extracted lines before adding.</p>
+                </article>
+                <article class="panel"><h2>Your subjects</h2><div id="subjects"></div></article>
+            </div>
+        </section>
+        <section id="reviewView" hidden>
+            <div class="grid"><article class="panel"><h2>Due flashcards <span id="dueCount"></span></h2><div id="reviewCard"></div></article>
+            <article class="panel"><h2>Create a flashcard</h2><form id="cardForm"><label>Topic<select id="cardTopic" required></select></label><label>Question<textarea id="question" required maxlength="500" rows="3"></textarea></label><label>Answer<textarea id="answer" required maxlength="1500" rows="3"></textarea></label><button class="primary">Save flashcard</button></form><h2 class="spaced">Card library</h2><div id="cards"></div></article></div>
+        </section>
+        <section id="historyView" hidden>
+            <div class="grid"><article class="panel"><h2>Last 7 days</h2><div id="chart"></div><h2 class="spaced">Logged sessions</h2><div id="history"></div></article><article class="panel"><h2>Log study manually</h2><form id="logForm"><label>Topic<select id="logTopic" required></select></label><label>Minutes<input id="logMinutes" type="number" min="1" max="720" value="25" required></label><label>Mastery after session (%)<input id="logMastery" type="number" min="0" max="100" placeholder="Optional"></label><button class="primary">Record session</button></form></article></div>
+        </section>
+        <section id="settingsView" hidden>
+            <article class="panel"><h2>Planning preferences</h2><form id="settingsForm"><div class="fields"><label>Daily available minutes<input id="daily" type="number" min="15" max="720" required></label><label>Session block (minutes)<input id="block" type="number" min="5" max="120" required></label></div><button class="primary">Save preferences</button></form><h2 class="spaced">Data management</h2><div class="actions"><button id="backup">Export backup</button><button id="restore">Restore backup</button><input id="backupFile" type="file" accept=".json" hidden><button id="clearData">Clear all data</button></div><p class="muted">Backups contain your study data. Restoring replaces the local workspace.</p></article>
+        </section>
+    </main>
+    <script src="engine.js"></script><script type="module" src="app.js"></script>
+</body>
+</html>
